@@ -30,25 +30,28 @@ fi
 
 case "$PROJECT_STATUS" in
     '"stopped"')
-        echo "⚪️$IS_CACHED";
+        OUTPUT="⚪️";
         ;;
     '"running"')
-        echo "🟢$IS_CACHED";
+        OUTPUT="🟢";
         ;;
     '"unhealthy"')
-        echo "🔴$IS_CACHED";
+        OUTPUT="🔴";
         ;;
     '"paused"')
-        echo "🔵$IS_CACHED";
+        OUTPUT="🔵";
         ;;
     '"starting"')
-        echo "🟡$IS_CACHED";
+        OUTPUT="🟡";
         ;;
     "null")
         # Do nothing.
+        OUTPUT=""
         ;;
     *)
         # Unknown value. Show it.
-        echo "❓${PROJECT_STATUS}❓"
+        OUTPUT="❓${PROJECT_STATUS}❓"
         ;;
 esac
+
+echo "$OUTPUT$IS_CACHED";
