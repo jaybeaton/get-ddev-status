@@ -1,0 +1,39 @@
+#!/bin/bash
+
+# Run "touch /tmp/no-ddev-status" to turn this off.
+[ -f "/tmp/no-ddev-status" ] && echo "¯\_(ツ)_/¯" && exit;
+
+STATUS_JSON=$(ddev describe -j 2>&1)
+
+WEB_STATUS=`(jq '.raw.services.web.status' <<< "${STATUS_JSON}")`
+DB_STATUS=`(jq '.raw.services.db.status' <<< "${STATUS_JSON}")`
+REDIS_STATUS=`(jq '.raw.services.redis.status' <<< "${STATUS_JSON}")`
+PROJECT_STATUS=`(jq '.raw.status' <<< "${STATUS_JSON}")`
+#STATUS=$(ddev describe -j 2>&1 | jq '.raw.services.web.status')
+
+# 🔴🟠🟡🟢🔵🟣⚪️⭕❔🤷¯\_(ツ)_/¯
+
+case "$PROJECT_STATUS" in
+    '"stopped"')
+        echo "⚪️";
+        ;;
+    '"running"')
+        echo "🟢";
+        ;;
+    '"unhealthy"')
+        echo "🔴";
+        ;;
+    '"paused"')
+        echo "🔵";
+        ;;
+    '"starting"')
+        echo "🟡";
+        ;;
+    "null")
+        # Do nothing.
+        ;;
+    *)
+        # Unknown value. Show it.
+        echo "❓${PROJECT_STATUS}❓"
+        ;;
+esac
