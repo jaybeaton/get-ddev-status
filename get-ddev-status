@@ -3,8 +3,20 @@
 # Run "touch /tmp/no-ddev-status" to turn this off.
 [ -f "/tmp/no-ddev-status" ] && echo "¯\_(ツ)_/¯" && exit;
 
+CACHE_BASE="/tmp/ddev-desc"
+cache_file="$CACHE_BASE.$(echo "$PWD" | md5sum | awk '{print $1}').tmp"
+
+if [ "$1" = "--clear-cache" ]; then
+  [[ -f "$cache_file" ]] && rm "$cache_file"
+  exit 0
+#elif [ "$1" = "--clear-all-cache" ]; then
+#  shopt -s nullglob
+#  rm -f -- ${CACHE_BASE}.*.tmp;
+#  shopt -u nullglob
+#  exit 0
+fi
+
 ttl=${DDEV_STATUS_TTL:-60}
-cache_file="/tmp/ddev-list-$(echo "$PWD" | md5sum | awk '{print $1}')"
 
 # File modification time in epoch seconds (GNU stat, else BSD/macOS stat)
 file_mtime() {
