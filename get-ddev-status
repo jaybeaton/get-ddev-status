@@ -17,30 +17,32 @@ file_mtime() {
 
 if [[ -s $cache_file ]] && (( $(date +%s) - $(file_mtime "$cache_file") < ttl )); then
   PROJECT_STATUS=$(<"$cache_file")
+  IS_CACHED="."
 else
-  ddev_json=$(ddev describe -j 2>&1) || exit 1
+  ddev_json=$(ddev describe -j 2>&1)
   PROJECT_STATUS=$(printf '%s\n' "$ddev_json" | jq '.raw.status')
   tmp=$(mktemp "$cache_file.XXXXXX")
   printf '%s\n' "$PROJECT_STATUS" > "$tmp" && mv "$tmp" "$cache_file"
+  IS_CACHED=""
 fi
 
 # 🔴🟠🟡🟢🔵🟣⚪️⭕❔🤷¯\_(ツ)_/¯
 
 case "$PROJECT_STATUS" in
     '"stopped"')
-        echo "⚪️";
+        echo "⚪️$IS_CACHED";
         ;;
     '"running"')
-        echo "🟢";
+        echo "🟢$IS_CACHED";
         ;;
     '"unhealthy"')
-        echo "🔴";
+        echo "🔴$IS_CACHED";
         ;;
     '"paused"')
-        echo "🔵";
+        echo "🔵$IS_CACHED";
         ;;
     '"starting"')
-        echo "🟡";
+        echo "🟡$IS_CACHED";
         ;;
     "null")
         # Do nothing.
