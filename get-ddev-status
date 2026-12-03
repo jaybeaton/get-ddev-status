@@ -4,7 +4,7 @@
 [ -f "/tmp/no-ddev-status" ] && echo "¯\_(ツ)_/¯" && exit;
 
 ttl=${DDEV_STATUS_TTL:-60}
-cache_file="/tmp/ddev-list-$(echo "$PWD" | md5sum | awk '{print $1}').json"
+cache_file="/tmp/ddev-list-$(echo "$PWD" | md5sum | awk '{print $1}')"
 
 # File modification time in epoch seconds (GNU stat, else BSD/macOS stat)
 file_mtime() {
@@ -16,14 +16,13 @@ file_mtime() {
 }
 
 if [[ -s $cache_file ]] && (( $(date +%s) - $(file_mtime "$cache_file") < ttl )); then
-  ddev_json=$(<"$cache_file")
+  PROJECT_STATUS=$(<"$cache_file")
 else
   ddev_json=$(ddev describe -j 2>&1) || exit 1
+  PROJECT_STATUS=$(printf '%s\n' "$ddev_json" | jq '.raw.status')
   tmp=$(mktemp "$cache_file.XXXXXX")
-  printf '%s\n' "$ddev_json" > "$tmp" && mv "$tmp" "$cache_file"
+  printf '%s\n' "$PROJECT_STATUS" > "$tmp" && mv "$tmp" "$cache_file"
 fi
-
-PROJECT_STATUS=$(printf '%s\n' "$ddev_json" | jq '.raw.status')
 
 # 🔴🟠🟡🟢🔵🟣⚪️⭕❔🤷¯\_(ツ)_/¯
 
